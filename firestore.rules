@@ -1,0 +1,49 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        getUserData().role == 'admin';
+    }
+
+    function isEmployee() {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        getUserData().role == 'employee';
+    }
+
+    // Rules for the users collection
+    match /users/{userId} {
+      // Users can read their own profile, Admins can read all profiles
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      
+      // Only Admins can create or modify user profiles
+      allow write: if isAdmin();
+    }
+
+    // Rules for vehicle checklists
+    match /vehicle_checklists/{checklistId} {
+      // Admins can read all checklists
+      allow read: if isAdmin();
+      // Authenticated users with a registered profile can write/create checklists
+      allow create: if isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // Default deny all other collections for Passo 1
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
