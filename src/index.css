@@ -52,6 +52,15 @@
   padding: 0;
 }
 
+button {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  outline: inherit;
+}
+
 body {
   background-color: var(--bg-app);
   color: var(--text-primary);
@@ -314,6 +323,11 @@ p {
   font-weight: 500;
   font-size: 0.95rem;
   transition: var(--transition);
+  background: transparent;
+  border: none;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
 }
 
 .sidebar-link svg {

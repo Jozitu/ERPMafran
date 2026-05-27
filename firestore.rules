@@ -41,7 +41,39 @@ service cloud.firestore {
       allow create: if isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
-    // Default deny all other collections for Passo 1
+    // Rules for clients
+    match /clients/{clientId} {
+      allow read: if isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow write: if isAdmin();
+    }
+
+    // Rules for inventory items
+    match /inventory/{itemId} {
+      allow read: if isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow write: if isAdmin();
+    }
+
+    // Rules for inventory transactions
+    match /inventory_transactions/{txId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Rules for work orders
+    match /work_orders/{orderId} {
+      allow read: if isAuthenticated() && (isAdmin() || resource.data.assignedTo.uid == request.auth.uid);
+      allow create: if isAdmin();
+      allow update: if isAuthenticated() && (isAdmin() || (resource.data.assignedTo.uid == request.auth.uid && request.resource.data.assignedTo.uid == request.auth.uid));
+      allow delete: if isAdmin();
+    }
+
+    // Rules for material requests
+    match /material_requests/{requestId} {
+      allow read: if isAuthenticated() && (isAdmin() || resource.data.requestedBy.uid == request.auth.uid);
+      allow create: if isAuthenticated() && (isAdmin() || request.resource.data.requestedBy.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Default deny all other collections
     match /{document=**} {
       allow read, write: if false;
     }
